@@ -1,0 +1,69 @@
+import pygame
+import random
+
+# 1. Setup & Colors
+pygame.init()
+WIDTH, HEIGHT = 400, 600
+SCREEN = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Retro Racer")
+
+WHITE = (255, 255, 255)
+RED = (200, 0, 0)
+BLUE = (0, 0, 200)
+GRAY = (50, 50, 50)
+
+# 2. Player Car Settings
+car_w, car_h = 50, 80
+player_x = WIDTH // 2 - car_w // 2
+player_y = HEIGHT - 100
+player_speed = 8
+
+# 3. Enemy Car Settings
+enemy_w, enemy_h = 50, 80
+enemy_x = random.randint(0, WIDTH - enemy_w)
+enemy_y = -100
+enemy_speed = 7
+
+score = 0
+clock = pygame.time.Clock()
+running = True
+
+# --- Main Game Loop ---
+while running:
+    SCREEN.fill(GRAY) # Draw Road
+    
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    # 4. Movement
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT] and player_x > 0:
+        player_x -= player_speed
+    if keys[pygame.K_RIGHT] and player_x < WIDTH - car_w:
+        player_x += player_speed
+
+    # 5. Move Enemy
+    enemy_y += enemy_speed
+    if enemy_y > HEIGHT:
+        enemy_y = -enemy_h
+        enemy_x = random.randint(0, WIDTH - enemy_w)
+        score += 1
+        enemy_speed += 0.2 # Make it harder!
+
+    # 6. Collision Detection
+    player_rect = pygame.Rect(player_x, player_y, car_w, car_h)
+    enemy_rect = pygame.Rect(enemy_x, enemy_y, enemy_w, enemy_h)
+
+    if player_rect.colliderect(enemy_rect):
+        print(f"Game Over! Your Score: {score}")
+        running = False
+
+    # 7. Draw Everything
+    pygame.draw.rect(SCREEN, BLUE, player_rect) # Player Car
+    pygame.draw.rect(SCREEN, RED, enemy_rect)   # Enemy Car
+    
+    pygame.display.update()
+    clock.tick(60) # 60 Frames per second
+
+pygame.quit()
